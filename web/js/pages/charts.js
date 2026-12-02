@@ -7,8 +7,8 @@ import { button, section } from "../ui.js";
 const SERIES = [
   { key: "temp", title: "Temperature", color: "#ff7b63", unit: "°C", format: (v) => `${v.toFixed(0)}°` },
   { key: "power", title: "Power", color: "#f5c211", unit: "W", format: (v) => v.toFixed(0) },
-  { key: "core", title: "Core clock", color: "#78aeff", unit: "MHz", format: (v) => (v / 1000).toFixed(1) },
-  { key: "mem", title: "Memory clock", color: "#c061cb", unit: "MHz", format: (v) => (v / 1000).toFixed(1) },
+  { key: "core", title: "Core clock", color: "#78aeff", unit: "MHz", format: (v) => v.toFixed(0) },
+  { key: "mem", title: "Memory clock", color: "#c061cb", unit: "MHz", format: (v) => v.toFixed(0) },
   { key: "fan", title: "Fan speed", color: "#57e389", unit: "RPM", format: (v) => v.toFixed(0) },
   { key: "vram", title: "VRAM usage", color: "#99c1f1", unit: "%", format: (v) => `${v.toFixed(0)}%` },
   { key: "busy", title: "GPU usage", color: "#f9a825", unit: "%", format: (v) => `${v.toFixed(0)}%` },
@@ -89,7 +89,7 @@ export default {
 };
 
 function formatValue(value, unit) {
-  if (unit === "MHz") return `${(value / 1000).toFixed(2)} GHz`;
+  if (unit === "MHz") return `${Math.round(value)} MHz`;
   if (unit === "°C") return `${value.toFixed(0)} °C`;
   if (unit === "%") return `${value.toFixed(0)} %`;
   return `${Math.round(value)} ${unit}`;

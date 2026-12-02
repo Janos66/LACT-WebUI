@@ -83,9 +83,11 @@ export const fmt = {
     return `${Number(value).toFixed(0)} W`;
   },
 
-  clock(value, ratio = 1) {
+  // The daemon reports clockspeeds in MHz (`ClockspeedStats`), so the value is
+  // displayed as-is. Dividing by 1e6 here made every clock tile show "0 MHz".
+  clock(value) {
     if (value === null || value === undefined) return "—";
-    const mhz = Number(value) / 1e6 / ratio;
+    const mhz = Number(value);
     if (!Number.isFinite(mhz)) return "—";
     return `${Math.round(mhz)} MHz`;
   },
