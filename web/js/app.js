@@ -845,9 +845,12 @@ function showProcesses() {
     try {
       const data = await api.device.processes(state.deviceId);
       const processes = Object.entries(data.processes || {});
+      // The driver only reports engine utilization for clients that have submitted a job; when
+      // it does not, the column would be all dashes, so it is left out instead.
+      const showUtil = Object.keys(data.supported_util_types || {}).length > 0;
 
       if (processes.length === 0) {
-        body.replaceChildren(emptyState("No processes are using this GPU.", "gauge"));
+        body.replaceChildren(emptyState("No processes are using this GPU."));
         return;
       }
 
@@ -856,7 +859,8 @@ function showProcesses() {
           el("table", { class: "table" },
             el("thead", {}, el("tr", {},
               el("th", {}, "PID"), el("th", {}, "Process"), el("th", {}, "Type"),
-              el("th", { class: "num" }, "Memory"), el("th", { class: "num" }, "Usage"),
+              el("th", { class: "num" }, "Memory"),
+              showUtil ? el("th", { class: "num" }, "Usage") : null,
             )),
             el("tbody", {},
               processes.map(([pid, proc]) => {
@@ -870,9 +874,9 @@ function showProcesses() {
                     el("div", {}, proc.name),
                     el("div", { class: "hint", style: { maxWidth: "380px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, proc.args || ""),
                   ),
-                  el("td", {}, (proc.types || []).join(", ")),
+                  el("td", {}, (proc.types || []).join(", ") || "—"),
                   el("td", { class: "num" }, fmt.bytes(proc.memory_used)),
-                  el("td", { class: "num" }, usage || "—"),
+                  showUtil ? el("td", { class: "num" }, usage || "—") : null,
                 );
               }),
             ),
