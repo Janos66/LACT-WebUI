@@ -16,6 +16,12 @@ pub struct DrmUtilMap {
     pids: HashMap<u32, HashMap<ProcessUtilizationType, u64>>,
 }
 
+/// VRAM a process has to hold to be listed as a GPU user without any engine time.
+///
+/// The driver gives every new DRM client a small scratch allocation (about 12 KiB on amdgpu),
+/// so "memory used > 0" alone would report anything that merely opened a render node.
+const MIN_REPORTED_MEMORY: u64 = 1024 * 1024;
+
 pub fn read_process_list(
     controller_info: &CommonControllerInfo,
     vram_keys: &[&str],
@@ -94,7 +100,16 @@ pub fn read_process_list(
                         }
                     }
 
-                    if anything_used {
+                    // A process counts as "using the GPU" when it has spent engine time *or*
+                    // when it currently holds a meaningful amount of video memory. amdgpu only
+                    // writes `drm-engine-*` keys into fdinfo for clients that have submitted a
+                    // job, so compute/HIP workloads that sit on allocated VRAM would otherwise
+                    // disappear from the process list entirely (they still occupy the card).
+                    //
+                    // The 1 MiB floor hides clients that merely opened a render node: the driver
+                    // hands every new DRM client a small scratch allocation (~12 KiB), which
+                    // would make LACT and similar tools show up as "GPU users" with no VRAM.
+                    if anything_used || memory_used >= MIN_REPORTED_MEMORY {
                         #[allow(clippy::cast_possible_wrap)]
                         let (name, args) = resolve_process_name((pid as i32).into())
                             .unwrap_or_else(|_| ("<Unknown>".to_owned(), String::new()));
