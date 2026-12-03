@@ -100,7 +100,10 @@ to run. There is no unauthenticated window at first start.
   message to the daemon. The one place the UI does run binaries is the read-only hardware page
   (`nvme`, `systemctl`), with fixed arguments.
 - **systemd hardening**: `NoNewPrivileges`, `ProtectSystem=strict`, `ProtectHome=read-only`,
-  `DevicePolicy=closed`, restricted address families — see `res/lact-webui.service`.
+  `DevicePolicy=closed`, restricted address families — see `res/lact-webui.service`. `ProtectSystem=strict`
+  makes everything read-only for the process except `ReadWritePaths`, and that list **must include `/etc/lact`**:
+  saving accounts writes a temp file next to the users file and renames it, so without it every password
+  change fails with "Read-only file system (os error 30)".
 
 ### TLS
 

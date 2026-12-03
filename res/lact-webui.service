@@ -21,7 +21,11 @@ NoNewPrivileges=true
 ProtectHome=read-only
 ProtectSystem=strict
 PrivateTmp=true
-ReadWritePaths=/run /var/log
+# ProtectSystem=strict makes everything read-only for the process except this list, and
+# /etc/lact has to stay writable: the user store writes a temp file into the directory and
+# renames it over the users file (users.rs persist()), so without this entry every password
+# change fails with "Read-only file system (os error 30)".
+ReadWritePaths=/run /var/log /etc/lact
 # DevicePolicy is intentionally left at the default (no device filtering): nvme smart-log needs
 # the NVMe device nodes; see the comment above.
 RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
