@@ -148,6 +148,7 @@ export default {
           nextPower.cap_current && nextPowerTile.value !== null
             ? (nextPowerTile.value / nextPower.cap_current) * 100
             : null,
+          nextPowerTile.title,
         );
         tiles.core.set(fmt.clock(nextClocks.gpu_clockspeed));
         tiles.mem.set(fmt.clock(nextClocks.vram_clockspeed));

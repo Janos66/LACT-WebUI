@@ -55,7 +55,7 @@ export function tile(label, value, { unit = null, bar = null, iconName = null, t
 
   return {
     root,
-    set(next, nextUnit = undefined, nextBar = undefined) {
+    set(next, nextUnit = undefined, nextBar = undefined, nextTitle = undefined) {
       valueText.textContent = String(next);
       if (nextUnit !== undefined) {
         const small = valueNode.querySelector("small");
@@ -63,6 +63,12 @@ export function tile(label, value, { unit = null, bar = null, iconName = null, t
       }
       if (barNode && nextBar !== undefined) {
         barNode.firstChild.style.width = `${clamp(nextBar, 0, 100)}%`;
+      }
+      // The tooltip is part of the value: when a figure is a sum of sensors, the split has
+      // to follow the number instead of staying at whatever the first render happened to see.
+      if (nextTitle !== undefined) {
+        if (nextTitle === null || nextTitle === "") root.removeAttribute("title");
+        else root.setAttribute("title", nextTitle);
       }
     },
   };
