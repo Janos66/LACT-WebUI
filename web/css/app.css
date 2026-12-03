@@ -685,11 +685,26 @@ textarea {
   gap: 5px;
 }
 
+/* The unit ("/ 31.9 GiB", "RPM") may not fit next to the value on a narrow tile — then it
+   wraps onto its own line instead of being cut off. */
 .tile-value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 1px 4px;
   font-size: 21px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+}
+
+.tile-value > span,
+.tile-value > small {
   white-space: nowrap;
+}
+
+/* Keep an unusually long value from pushing the tile wider than its column. */
+.tile-value > span {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -698,7 +713,6 @@ textarea {
   font-size: 12px;
   font-weight: 500;
   color: var(--dim);
-  margin-left: 2px;
 }
 
 .tile-bar {

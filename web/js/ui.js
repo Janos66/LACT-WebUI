@@ -34,7 +34,8 @@ export function row(title, control, subtitle = null) {
 }
 
 export function tile(label, value, { unit = null, bar = null, iconName = null } = {}) {
-  const valueNode = el("div", { class: "tile-value" }, String(value), unit ? el("small", {}, unit) : null);
+  const valueText = el("span", {}, String(value));
+  const valueNode = el("div", { class: "tile-value" }, valueText, unit ? el("small", {}, unit) : null);
 
   const root = el(
     "div",
@@ -52,7 +53,7 @@ export function tile(label, value, { unit = null, bar = null, iconName = null } 
   return {
     root,
     set(next, nextUnit = undefined, nextBar = undefined) {
-      valueNode.firstChild.nodeValue = String(next);
+      valueText.textContent = String(next);
       if (nextUnit !== undefined) {
         const small = valueNode.querySelector("small");
         if (small) small.textContent = nextUnit;
