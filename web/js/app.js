@@ -823,6 +823,10 @@ async function dumpVbios() {
   }
 }
 
+/// Engine types in the order they are meaningful on the screen; the daemon sends them as a set,
+/// so the JSON key order is arbitrary.
+const UTIL_TYPE_ORDER = ["Graphics", "Compute", "Memory", "Encode", "Decode"];
+
 function showProcesses() {
   if (!state.deviceId) {
     toast("Select a GPU first", "warning");
@@ -865,6 +869,15 @@ function showProcesses() {
             el("tbody", {},
               processes.map(([pid, proc]) => {
                 const usage = Object.entries(proc.util || {})
+                  .sort((a, b) => {
+                    const left = UTIL_TYPE_ORDER.indexOf(a[0]);
+                    const right = UTIL_TYPE_ORDER.indexOf(b[0]);
+                    if (left !== right) {
+                      return (left < 0 ? UTIL_TYPE_ORDER.length : left)
+                        - (right < 0 ? UTIL_TYPE_ORDER.length : right);
+                    }
+                    return a[0].localeCompare(b[0]);
+                  })
                   .map(([kind, value]) => `${kind} ${value}%`)
                   .join(", ");
 
