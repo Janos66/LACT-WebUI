@@ -97,6 +97,18 @@ export const fmt = {
     return `${Number(value).toFixed(digits)}%`;
   },
 
+  // `active_power_states` carries the daemon's tagged enum: the unit variant "Sleep" or an
+  // object {"Index": n}. Rendering it with JSON.stringify produced a literal `{"Index": 0}` and
+  // a quoted `"Sleep"`, which reads like a bug report. The index is the driver's own state
+  // number (the same one the power-state editor lists), so it just loses the JSON wrapper.
+  powerLevel(value) {
+    if (value === null || value === undefined) return "—";
+    if (value === "Sleep") return "Sleep";
+    if (typeof value === "object" && "Index" in value) return `State ${Number(value.Index)}`;
+    if (typeof value === "number") return `State ${value}`;
+    return String(value);
+  },
+
   duration(seconds) {
     if (!seconds) return "—";
     const s = Math.floor(seconds % 60);

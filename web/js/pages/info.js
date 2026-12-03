@@ -100,12 +100,18 @@ export default {
             "div",
             { class: "row" },
             el("div", { class: "row-label" }, el("span", { class: "row-title" }, label)),
-            el("div", { class: "row-control mono" }, JSON.stringify(value)),
+            // Tooltip keeps the raw wire value, so nothing is hidden behind the label.
+            el("div", { class: "row-control mono", title: JSON.stringify(value) }, fmt.powerLevel(value)),
           ),
         );
 
       if (rows.length > 0) {
-        root.append(section("Active power states", { body: el("div", {}, rows) }).root);
+        root.append(
+          section("Active power states", {
+            note: "The state the driver is in right now. \"Sleep\" is the deep-sleep level; the numbers are the driver's own state indexes.",
+            body: el("div", {}, rows),
+          }).root,
+        );
       }
     }
 
