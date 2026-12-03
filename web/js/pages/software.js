@@ -180,8 +180,8 @@ export default {
 };
 
 function infoRow(name, value) {
-  return el("div", { class: "row" },
+  return el("div", { class: "row info-row" },
     el("div", { class: "row-label" }, el("span", { class: "row-title" }, name)),
-    el("div", { class: "row-control mono", style: { textAlign: "right", maxWidth: "60%" } }, String(value ?? "—")),
+    el("div", { class: "row-control mono" }, String(value ?? "—")),
   );
 }

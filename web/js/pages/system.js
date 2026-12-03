@@ -52,9 +52,9 @@ export default {
                 iconName: "cpu",
               }).root,
             ),
-            el("div", { class: "row" },
+            el("div", { class: "row info-row" },
               el("div", { class: "row-label" }, el("span", { class: "row-title" }, "CPU")),
-              el("div", { class: "row-control", style: { textAlign: "right" } },
+              el("div", { class: "row-control" },
                 el("span", {},
                   `${host.cpu?.model ?? "unknown"} · ${host.cpu?.physical_cores ?? "?"} cores / ${host.cpu?.logical_cores ?? "?"} threads`),
               ),
@@ -191,9 +191,9 @@ export default {
 };
 
 function infoLine(name, value) {
-  return el("div", { class: "row" },
+  return el("div", { class: "row info-row" },
     el("div", { class: "row-label" }, el("span", { class: "row-title" }, name)),
-    el("div", { class: "row-control", style: { textAlign: "right" } }, String(value ?? "—")),
+    el("div", { class: "row-control" }, String(value ?? "—")),
   );
 }
 

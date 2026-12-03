@@ -639,6 +639,20 @@ textarea {
   min-width: 220px;
 }
 
+/* Plain label/value rows inside information sections. The default `1fr auto` grid pushes the
+   value to the far edge of a wide viewport, so label and value drift apart; here the label
+   column is sized and the value reads left-to-right right after it. */
+.row.info-row {
+  grid-template-columns: minmax(120px, 260px) minmax(0, 1fr);
+}
+
+.row.info-row .row-control {
+  justify-content: flex-start;
+  text-align: left;
+  line-height: 1.35;
+  overflow-wrap: break-word;
+}
+
 .tiles {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
