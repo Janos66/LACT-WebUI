@@ -5,6 +5,17 @@ import { buildCacheRows, buildInfoRows, buildIpRows } from "../infoRows.js";
 import { primaryTemp } from "../store.js";
 import { badge, emptyState, infoGrid, section, tile } from "../ui.js";
 
+/** Power for the tile: the scalar a dGPU reports, or the sum of an APU's named sensors. */
+function powerFigure(power) {
+  const sensors = power.sensors || {};
+  const keys = Object.keys(sensors);
+  const total = keys.reduce((sum, k) => sum + (Number(sensors[k]) || 0), 0);
+  return {
+    value: power.average ?? power.current ?? (keys.length ? total : null),
+    title: keys.length ? keys.map((k) => `${k}: ${fmt.power(sensors[k])}`).join(" · ") : null,
+  };
+}
+
 export default {
   id: "info",
   title: "Information",
@@ -21,13 +32,18 @@ export default {
     const vram = stats.vram || {};
     const power = stats.power || {};
 
+    // An APU reports several named power sensors (gfx, soc) and neither scalar, so the tile
+    // showed nothing while the data sat in the payload. powerFigure() covers both shapes.
+    const powerTile = powerFigure(power);
+
     const vramPercent = vram.total && vram.used ? (vram.used / vram.total) * 100 : null;
 
     const tiles = {
       temp: tile("Temperature", fmt.temp(temp), { iconName: "thermometer" }),
-      power: tile("Power", fmt.power(power.average ?? power.current), {
+      power: tile("Power", fmt.power(powerTile.value), {
         iconName: "power",
-        bar: power.cap_current ? ((power.average ?? power.current ?? 0) / power.cap_current) * 100 : null,
+        bar: power.cap_current && powerTile.value !== null ? (powerTile.value / power.cap_current) * 100 : null,
+        title: powerTile.title,
       }),
       core: tile("Core clock", fmt.clock(clocks.gpu_clockspeed), { iconName: "gauge" }),
       mem: tile("Memory clock", fmt.clock(clocks.vram_clockspeed), { iconName: "database" }),
@@ -123,13 +139,14 @@ export default {
         const nextClocks = nextStats.clockspeed || {};
         const nextVram = nextStats.vram || {};
         const nextPower = nextStats.power || {};
+        const nextPowerTile = powerFigure(nextPower);
 
         tiles.temp.set(fmt.temp(primaryTemp(nextStats)));
         tiles.power.set(
-          fmt.power(nextPower.average ?? nextPower.current),
+          fmt.power(nextPowerTile.value),
           undefined,
-          nextPower.cap_current
-            ? ((nextPower.average ?? nextPower.current ?? 0) / nextPower.cap_current) * 100
+          nextPower.cap_current && nextPowerTile.value !== null
+            ? (nextPowerTile.value / nextPower.cap_current) * 100
             : null,
         );
         tiles.core.set(fmt.clock(nextClocks.gpu_clockspeed));

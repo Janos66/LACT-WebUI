@@ -33,7 +33,7 @@ export function row(title, control, subtitle = null) {
   return el("div", { class: "row" }, label, controlWrap);
 }
 
-export function tile(label, value, { unit = null, bar = null, iconName = null } = {}) {
+export function tile(label, value, { unit = null, bar = null, iconName = null, title = null } = {}) {
   const valueText = el("span", {}, String(value));
   const valueNode = el("div", { class: "tile-value" }, valueText, unit ? el("small", {}, unit) : null);
 
@@ -49,6 +49,9 @@ export function tile(label, value, { unit = null, bar = null, iconName = null } 
     barNode = el("div", { class: "tile-bar" }, el("span", { style: { width: `${clamp(bar, 0, 100)}%` } }));
     root.append(barNode);
   }
+  // Optional explanation, used where a value is a sum or a substitute (an APU reports its
+  // power as several named sensors; the tile shows the total and the split on hover).
+  if (title) root.setAttribute("title", title);
 
   return {
     root,
