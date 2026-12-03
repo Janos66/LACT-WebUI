@@ -211,68 +211,120 @@ export default {
 
     // ------------------------------------------------------------------ voltages
 
-    const voltageSection = section("Voltages", {
-      note: "Voltage offset applies to RDNA and newer AMD GPUs; the min/max voltages apply to Vega and older.",
-      body: el("div", {}),
-    });
+    // NVML has no voltage offset; the only knob it exposes is a core voltage boost in percent.
+    // The AMD fields would be accepted by the API and silently dropped by the NVIDIA driver, so
+    // they are not offered here.
+    const isNvidia = String(state.info?.driver ?? "").startsWith("nvidia");
+    const voltageBoost = clocks?.table?.type === "nvidia" ? clocks?.table?.value?.voltage_boost : null;
 
-    voltageSection.body.append(
-      el("div", { class: "row" },
-        el("div", { class: "row-label" },
-          el("span", { class: "row-title" }, "Voltage offset"),
-          el("span", { class: "row-subtitle" }, "Negative values undervolt"),
-        ),
-        el("div", { class: "row-control" },
-          numberControl({
-            value: draft.voltage_offset ?? null,
-            min: -500,
-            max: 500,
-            step: 1,
-            suffix: "mV",
-            onChange: (value) => ctx.edit((config) => {
-              config.voltage_offset = value;
-            }),
-          }),
-        ),
-      ),
-      el("div", { class: "row" },
-        el("div", { class: "row-label" },
-          el("span", { class: "row-title" }, "Maximum voltage"),
-          el("span", { class: "row-subtitle" }, clocks?.max_voltage ? `hardware maximum ${clocks.max_voltage} mV` : ""),
-        ),
-        el("div", { class: "row-control" },
-          numberControl({
-            value: draft.max_voltage ?? null,
-            min: 0,
-            max: clocks?.max_voltage ?? 2000,
-            step: 1,
-            suffix: "mV",
-            onChange: (value) => ctx.edit((config) => {
-              config.max_voltage = value;
-            }),
-          }),
-        ),
-      ),
-      el("div", { class: "row" },
-        el("div", { class: "row-label" },
-          el("span", { class: "row-title" }, "Minimum voltage"),
-        ),
-        el("div", { class: "row-control" },
-          numberControl({
-            value: draft.min_voltage ?? null,
-            min: 0,
-            max: 2000,
-            step: 1,
-            suffix: "mV",
-            onChange: (value) => ctx.edit((config) => {
-              config.min_voltage = value;
-            }),
-          }),
-        ),
-      ),
-    );
+    if (isNvidia && voltageBoost) {
+      const boostMin = voltageBoost.min ?? 0;
+      const boostMax = voltageBoost.max ?? 100;
+      const boostCurrent = voltageBoost.current ?? 0;
 
-    root.append(voltageSection.root);
+      const boostSection = section("Voltages", {
+        note: "The boost raises the core voltage target. Not every card or driver accepts a value above zero.",
+        body: el("div", {}),
+      });
+
+      const boostNumeric = numberControl({
+        value: draft.voltage_boost ?? boostCurrent,
+        min: boostMin,
+        max: boostMax,
+        step: 1,
+        suffix: "%",
+        onChange: (value) => ctx.edit((config) => {
+          config.voltage_boost = value;
+        }),
+      });
+
+      const boostSlider = sliderControl({
+        min: boostMin,
+        max: boostMax,
+        step: 1,
+        value: draft.voltage_boost ?? boostCurrent,
+        format: (next) => `${next}%`,
+        onInput: (next) => ctx.edit((config) => {
+          config.voltage_boost = next;
+        }),
+        onChange: (next) => boostNumeric.set(next),
+      });
+
+      boostSection.body.append(
+        el("div", { class: "row" },
+          el("div", { class: "row-label" },
+            el("span", { class: "row-title" }, "Voltage boost"),
+            el("span", { class: "row-subtitle" }, `current ${boostCurrent}% · range ${boostMin}–${boostMax}%`),
+          ),
+          el("div", { class: "row-control" }, boostSlider, boostNumeric),
+        ),
+      );
+
+      root.append(boostSection.root);
+    } else if (!isNvidia) {
+      const voltageSection = section("Voltages", {
+        note: "Voltage offset applies to RDNA and newer AMD GPUs; the min/max voltages apply to Vega and older.",
+        body: el("div", {}),
+      });
+
+      voltageSection.body.append(
+        el("div", { class: "row" },
+          el("div", { class: "row-label" },
+            el("span", { class: "row-title" }, "Voltage offset"),
+            el("span", { class: "row-subtitle" }, "Negative values undervolt"),
+          ),
+          el("div", { class: "row-control" },
+            numberControl({
+              value: draft.voltage_offset ?? null,
+              min: -500,
+              max: 500,
+              step: 1,
+              suffix: "mV",
+              onChange: (value) => ctx.edit((config) => {
+                config.voltage_offset = value;
+              }),
+            }),
+          ),
+        ),
+        el("div", { class: "row" },
+          el("div", { class: "row-label" },
+            el("span", { class: "row-title" }, "Maximum voltage"),
+            el("span", { class: "row-subtitle" }, clocks?.max_voltage ? `hardware maximum ${clocks.max_voltage} mV` : ""),
+          ),
+          el("div", { class: "row-control" },
+            numberControl({
+              value: draft.max_voltage ?? null,
+              min: 0,
+              max: clocks?.max_voltage ?? 2000,
+              step: 1,
+              suffix: "mV",
+              onChange: (value) => ctx.edit((config) => {
+                config.max_voltage = value;
+              }),
+            }),
+          ),
+        ),
+        el("div", { class: "row" },
+          el("div", { class: "row-label" },
+            el("span", { class: "row-title" }, "Minimum voltage"),
+          ),
+          el("div", { class: "row-control" },
+            numberControl({
+              value: draft.min_voltage ?? null,
+              min: 0,
+              max: 2000,
+              step: 1,
+              suffix: "mV",
+              onChange: (value) => ctx.edit((config) => {
+                config.min_voltage = value;
+              }),
+            }),
+          ),
+        ),
+      );
+
+      root.append(voltageSection.root);
+    }
 
     // ------------------------------------------------------------------ offsets
 
