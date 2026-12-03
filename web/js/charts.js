@@ -84,7 +84,10 @@ export class LineChart {
 
     if (hi - lo < 0.0001) hi = lo + 1;
 
-    const toX = (index) => padLeft + (index / Math.max(MAX_POINTS - 1, 1)) * plotWidth;
+    // The x axis carries no time labels, so anchoring the series at a fixed 600-sample window
+    // made a short history a thin sliver glued to the right edge. Spread what has been recorded
+    // across the whole plot instead; MAX_POINTS only limits how far back the series reaches.
+    const toX = (index) => padLeft + (index / Math.max(this.data.length - 1, 1)) * plotWidth;
     const toY = (value) => padTop + plotHeight - ((value - lo) / (hi - lo)) * plotHeight;
 
     // horizontal grid
@@ -94,7 +97,6 @@ export class LineChart {
     ctx.fillStyle = dimColor;
 
     const steps = 4;
-    const offset = MAX_POINTS - this.data.length;
 
     for (let index = 0; index <= steps; index += 1) {
       const value = lo + ((hi - lo) * index) / steps;
@@ -117,7 +119,7 @@ export class LineChart {
     }
 
     // area + line
-    const points = this.data.map((value, index) => [toX(offset + index), toY(value)]);
+    const points = this.data.map((value, index) => [toX(index), toY(value)]);
 
     const gradient = ctx.createLinearGradient(0, padTop, 0, padTop + plotHeight);
     gradient.addColorStop(0, `${this.color}55`);
