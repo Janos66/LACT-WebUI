@@ -11,14 +11,26 @@ export default {
 
   async render(ctx) {
     const root = el("div", { class: "stack" });
-    const data = await api.device.displays(ctx.deviceId).catch(() => null);
+
+    let error = null;
+    const data = await api.device.displays(ctx.deviceId).catch((err) => {
+      error = err;
+      return null;
+    });
     const displays = data?.displays || {};
     const entries = Object.entries(displays);
 
     if (entries.length === 0) {
+      // "No displays" and "the daemon cannot tell" look identical in the response, but they are
+      // different problems — the daemon's own message names the real cause (e.g. a build without
+      // display-info support, or a driver it cannot query).
+      const message = error
+        ? `Could not read the display information: ${error.message}`
+        : "No displays are connected to this GPU.";
+
       root.append(
         section("Displays", {
-          body: emptyState("No displays are connected to this GPU, or the daemon was built without display support.", "monitor"),
+          body: emptyState(message, "monitor"),
         }).root,
       );
       return { root };
