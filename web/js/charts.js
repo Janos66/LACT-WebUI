@@ -75,7 +75,10 @@ export class LineChart {
       const dataMin = values.length ? Math.min(...values) : 0;
       const dataMax = values.length ? Math.max(...values) : 1;
       const span = Math.max(dataMax - dataMin, 1);
-      lo = this.min ?? dataMin - span * 0.1;
+      // Clocks, fan speeds and percentages cannot be negative, so padding the axis below zero
+      // invents grid lines that never mean anything. Extend downward only when the data itself is
+      // negative (a hwmon sensor can be).
+      lo = this.min ?? (dataMin < 0 ? dataMin - span * 0.1 : dataMin);
       hi = this.max ?? dataMax + span * 0.1;
     }
 
@@ -101,7 +104,9 @@ export class LineChart {
       ctx.lineTo(width - padRight, y);
       ctx.stroke();
 
-      ctx.fillText(this.format(value), 2, y + 3);
+      // The padding maths leaves a remainder a hair below zero, which `toFixed(0)` prints as "-0".
+      const label = Math.abs(value) < (hi - lo) * 0.002 ? 0 : value;
+      ctx.fillText(this.format(label), 2, y + 3);
     }
 
     if (this.data.length < 2) {
