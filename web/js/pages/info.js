@@ -5,13 +5,20 @@ import { buildCacheRows, buildInfoRows, buildIpRows } from "../infoRows.js";
 import { primaryTemp } from "../store.js";
 import { badge, emptyState, infoGrid, section, tile } from "../ui.js";
 
-/** Power for the tile: the scalar a dGPU reports, or the sum of an APU's named sensors. */
+/** Power for the tile: the itemised sum, or the scalar of a unit that reports no components. */
 function powerFigure(power) {
   const sensors = power.sensors || {};
   const keys = Object.keys(sensors);
   const total = keys.reduce((sum, k) => sum + (Number(sensors[k]) || 0), 0);
+  const scalar = power.average ?? power.current ?? null;
+  // A package cannot draw less power than the sum of its own itemised parts, so a scalar below
+  // that sum is a stub, not a total. The Radeon 610M answers `current: 0.051` on power1_input
+  // while `gfx` + `soc` carry ~35 W, and `toFixed(0)` turned the stub into a confident "0 W".
+  // A scalar at or above the sum stays the total (a dGPU's average also covers rails nobody
+  // itemises); a unit with no scalar falls back to the sum.
+  const sensorsWin = keys.length > 0 && total > 0 && (scalar === null || scalar < total);
   return {
-    value: power.average ?? power.current ?? (keys.length ? total : null),
+    value: sensorsWin ? total : scalar,
     title: keys.length ? keys.map((k) => `${k}: ${fmt.power(sensors[k])}`).join(" · ") : null,
   };
 }
