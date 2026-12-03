@@ -44,7 +44,7 @@ Design rules:
 | crate          | status            | notes |
 |----------------|-------------------|-------|
 | `lact-schema`  | upstream, unchanged | shared types; also renders `info_elements()` server-side |
-| `lact-daemon`  | upstream, unchanged | hardware control, unchanged behaviour |
+| `lact-daemon`  | upstream + 1 fix  | hardware control; process list also reports VRAM holders without engine time |
 | `lact-client`  | upstream, unchanged | reference client (not used by webui, see below) |
 | `lact-cli`     | upstream, unchanged | headless CLI still available |
 | `lact-gui`     | **removed**       | replaced by `lact-webui` + `web/` |

@@ -3,7 +3,8 @@
 > **This is a fork of [LACT](https://github.com/ilya-zlobintsev/LACT) with the GTK4 desktop UI
 > replaced by a browser UI.** The `lact-gui` crate is gone; a new `lact-webui` crate serves the same
 > functionality over HTTP so a headless machine can be controlled from any browser on the network.
-> The daemon, the CLI, the config format and all GPU support are unchanged.
+> The daemon, the CLI, the config format and all GPU support are unchanged, apart from one fix to
+> the GPU process list (see below).
 >
 > ```sh
 > sudo ./scripts/install.sh              # builds, installs, asks for the first admin password
@@ -28,7 +29,8 @@
 | `lact-webui` (axum + embedded SPA) | **new** — auth, REST, websocket stats, no npm/bundler |
 | `lact` with no arguments | now serves the web UI instead of opening a window |
 | New `System` page | host load, hwmon sensors, NVMe SMART, block devices, PCI inventory |
-| `lact daemon`, `lact cli`, `lactd`, `/etc/lact/config.yaml` | unchanged |
+| GPU process list | fixed: also lists processes that hold VRAM but report no engine time |
+| `lact daemon`, `lact cli`, `lactd`, `/etc/lact/config.yaml` | otherwise unchanged |
 
 <p align="center">
   <img src="res/io.github.ilya_zlobintsev.LACT.png" alt="icon" width="120px"/>

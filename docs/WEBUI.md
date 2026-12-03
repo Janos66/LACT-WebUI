@@ -222,7 +222,9 @@ web/
 ## Differences from upstream LACT
 
 - `lact-gui` (GTK4) is removed; `lact` with no arguments now serves the web UI instead of opening a
-  window. `lact daemon` and `lact cli` are unchanged.
+  window. `lact daemon` and `lact cli` are otherwise unchanged; the daemon's GPU process list now
+  also reports processes that hold VRAM without engine time (upstream only lists clients with
+  `drm-engine-*` entries, so compute/HIP workloads sitting on allocated VRAM disappeared entirely).
 - New `System` page and `/api/hardware/*` endpoints (NVMe SMART, hwmon, PCI, host load).
 - `lact-webui` binary + `lact-webui.service`.
 - The web UI stores theme and refresh interval per browser; everything else stays server-side.
